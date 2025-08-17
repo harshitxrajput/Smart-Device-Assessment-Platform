@@ -5,6 +5,7 @@ import connectToDB from './lib/connectDB.js';
 dotenv.config();
 
 import authRoutes from './routes/auth.routes.js';
+import deviceRoutes from './routes/device.routes.js';
 
 const app = express();
 const PORT = process.env.PORT;
@@ -16,6 +17,7 @@ app.use(cookieParser());
 
 //routes
 app.use('/api/auth', authRoutes);
+app.use('/api/devices', deviceRoutes);
 
 app.listen(PORT, () => {
     console.log(`Server is running on http://localhost:${PORT}`);
