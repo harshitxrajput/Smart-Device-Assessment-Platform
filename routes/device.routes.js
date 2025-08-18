@@ -1,31 +1,53 @@
-import express from 'express';
+import express from "express";
 
-import { isLoggedIn } from '../middlewares/isLoggedIn.js';
+//Middlewares for the routes security and validations
+import { isLoggedIn } from "../middlewares/isLoggedIn.js";
+import { handleValidationErrors } from "../middlewares/handleValidations.js";
+
+//Device Controllers
 import {
-    deleteDeviceController,
-    getDevicesController,
     registerDeviceController,
+    getDevicesController,
     updateDeviceController,
+    deleteDeviceController,
     updateHeartbeatController
-} from '../controllers/device.controller.js';
-import { aggregateUsageController, createLogEntryController, fetchLogsController } from '../controllers/device.log.controller.js';
+} from "../controllers/device.controller.js";
+
+//Data & Analytics Controllers
+import {
+    aggregateUsageController,
+    createLogEntryController,
+    fetchLogsController
+} from "../controllers/device.log.controller.js";
+
+//Validations for every route
+import {
+    aggregateUsageValidation,
+    createLogEntryValidation,
+    deleteDeviceValidation,
+    fetchLogsValidation,
+    getDevicesValidation,
+    registerDeviceValidation,
+    updateDeviceValidation,
+    updateHeartbeatValidation
+} from "../validations/deviceValidations.js";
 
 const router = express.Router();
 
-router.post('/', isLoggedIn, registerDeviceController);
+router.post("/", isLoggedIn, registerDeviceValidation, handleValidationErrors, registerDeviceController);
 
-router.get('/', isLoggedIn, getDevicesController);
+router.get("/", isLoggedIn, getDevicesValidation, handleValidationErrors, getDevicesController);
 
-router.patch('/:id', isLoggedIn, updateDeviceController);
+router.patch("/:id", isLoggedIn, updateDeviceValidation, handleValidationErrors, updateDeviceController);
 
-router.delete('/:id', isLoggedIn, deleteDeviceController);
+router.delete("/:id", isLoggedIn, deleteDeviceValidation, handleValidationErrors, deleteDeviceController);
 
-router.post('/:id/heartbeat', isLoggedIn, updateHeartbeatController);
+router.post("/:id/heartbeat", isLoggedIn, updateHeartbeatValidation, handleValidationErrors, updateHeartbeatController);
 
-router.post('/:id/logs', isLoggedIn, createLogEntryController);
+router.post("/:id/logs", isLoggedIn, createLogEntryValidation, handleValidationErrors, createLogEntryController);
 
-router.get('/:id/logs', isLoggedIn, fetchLogsController);
+router.get("/:id/logs", isLoggedIn, fetchLogsValidation, handleValidationErrors, fetchLogsController);
 
-router.get('/:id/usage', isLoggedIn, aggregateUsageController);
+router.get("/:id/usage", isLoggedIn, aggregateUsageValidation, handleValidationErrors, aggregateUsageController);
 
 export default router;
