@@ -43,18 +43,33 @@ const userSchema = new mongoose.Schema({
     }
 }, { timestamps: true });
 
-userSchema.pre("save", async function(next){
-    if(this.isNew){
-        const counter = await counterModel.findByIdAndUpdate(
-            { _id: "user" },
-            { $inc: { seq: 1 } },
-            { new: true, upsert: true }
-        );
-        this.id = "u" + counter.seq;
+userSchema.pre("save", async function (next) {
+    if (this.isNew) {
+        try {
+            const deviceCount = await mongoose.model("devices").countDocuments();
 
-        next();
+            let counter;
+            if (deviceCount === 0) {
+                counter = await counterModel.findByIdAndUpdate(
+                    { _id: "device" },
+                    { $set: { seq: 1 } },
+                    { new: true, upsert: true }
+                );
+            } else {
+                counter = await counterModel.findByIdAndUpdate(
+                    { _id: "device" },
+                    { $inc: { seq: 1 } },
+                    { new: true, upsert: true }
+                );
+            }
+
+            this.id = "u" + counter.seq;
+        } catch (err) {
+            return next(err);
+        }
     }
-})
+    next();
+});
 
 userSchema.statics.hashPassword = async function(password){
     return await bcrypt.hash(password, 12);

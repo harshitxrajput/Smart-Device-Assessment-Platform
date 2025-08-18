@@ -1,4 +1,5 @@
 import mongoose from "mongoose";
+import { counterModel } from "./userModel.js";
 
 const deviceLogSchema = new mongoose.Schema({
     device_id: {
@@ -25,4 +26,34 @@ const deviceLogSchema = new mongoose.Schema({
     }
 }, { timestamps: true });
 
+deviceLogSchema.pre("save", async function (next) {
+    if (this.isNew) {
+        try {
+            const logsCount = await mongoose.model("deviceLogs").countDocuments();
+
+            let counter;
+            if (logsCount === 0) {
+                counter = await counterModel.findByIdAndUpdate(
+                    { _id: "logs" },
+                    { $set: { seq: 1 } },
+                    { new: true, upsert: true }
+                );
+            } else {
+                counter = await counterModel.findByIdAndUpdate(
+                    { _id: "logs" },
+                    { $inc: { seq: 1 } },
+                    { new: true, upsert: true }
+                );
+            }
+
+            this.id = "l" + counter.seq;
+        } catch (err) {
+            return next(err);
+        }
+    }
+    next();
+});
+
 const deviceLogModel = mongoose.model('deviceLogs', deviceLogSchema);
+
+export default deviceLogModel;

@@ -2,9 +2,15 @@ import mongoose from "mongoose";
 import { counterModel } from "./userModel.js";
 
 const deviceSchema = new mongoose.Schema({
+    id: {
+        type: String,
+        unique: true
+    },
+
     name: {
         type: String,
         required: [true, "Name is required"],
+        unique: true,
         trim: true,
         maxlength: [100, "Device name cannot exceed 100 characters"]
     },
@@ -32,19 +38,34 @@ const deviceSchema = new mongoose.Schema({
     }
 }, { timestamps: true });
 
-const deviceModel = mongoose.model('devices', deviceSchema);
+deviceSchema.pre("save", async function (next) {
+    if (this.isNew) {
+        try {
+            const deviceCount = await mongoose.model("devices").countDocuments();
 
-deviceSchema.pre("save", async function(next){
-    if(this.isNew){
-        const counter = await counterModel.findByIdAndUpdate(
-            { _id: "device" },
-            { $inc: { seq: 1 } },
-            { new: true, upsert: true }
-        );
-        this.id = "l" + counter.seq;
+            let counter;
+            if (deviceCount === 0) {
+                counter = await counterModel.findByIdAndUpdate(
+                    { _id: "device" },
+                    { $set: { seq: 1 } },
+                    { new: true, upsert: true }
+                );
+            } else {
+                counter = await counterModel.findByIdAndUpdate(
+                    { _id: "device" },
+                    { $inc: { seq: 1 } },
+                    { new: true, upsert: true }
+                );
+            }
 
-        next();
+            this.id = "d" + counter.seq;
+        } catch (err) {
+            return next(err);
+        }
     }
-})
+    next();
+});
+
+const deviceModel = mongoose.model('devices', deviceSchema);
 
 export default deviceModel;

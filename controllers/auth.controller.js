@@ -23,6 +23,7 @@ export const signupController = async (req, res) => {
             sameSite: "Strict"
         });
 
+        req.user = newUser;
         res.status(201).json({
             success: true,
             message: "User registered successfully"
@@ -30,6 +31,7 @@ export const signupController = async (req, res) => {
     }
     catch(err){
         console.log("Error in signupController: ", err.message);
+        res.status(500).json({ success: false, message: "Internal Server Error" });
     }
 }
 
@@ -54,6 +56,7 @@ export const loginController = async (req, res) => {
             sameSite: "Strict"
         });
 
+        req.user = existingUser;
         res.status(200).json({
             success: true,
             token: token,
@@ -63,10 +66,11 @@ export const loginController = async (req, res) => {
                 email: existingUser.email,
                 role: existingUser.role
             }
-        })
+        });
     }
     catch(err){
         console.log("Error in loginController: ", err.message);
+        res.status(500).json({ success: false, message: "Internal Server Error" });
     }
 }
 
@@ -85,5 +89,6 @@ export const logoutController = async (req, res) => {
     }
     catch(err){
         console.log("Error in logoutController: ", err.message);
+        res.status(500).json({ success: false, message: "Internal Server Error" });
     }
 }
